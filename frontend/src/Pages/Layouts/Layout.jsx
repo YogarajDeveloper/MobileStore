@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
-import { SideMenu } from './SideMenu'
 import { Smartphone ,LogOut} from 'lucide-react'
+import { Outlet, useNavigate } from 'react-router-dom'
+
+import { SideMenu } from './SideMenu'
 import Modal from '../../CommonComponents/Modal'
 
 const Layout = () => {
@@ -51,7 +52,6 @@ const Layout = () => {
 
       </div>
       {
-        
         <Modal 
           logout
           divider={false}

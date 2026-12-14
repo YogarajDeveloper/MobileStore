@@ -1,32 +1,48 @@
-import React from 'react'
 import Arrows from './Arrows';
-import ReactPaginate from "react-paginate";
+import ReactPaginateModule from "react-paginate";
 
-const Pagination = ({ paginationData, setPaginationData ,isRounded=true} ) => {    
+const resolveDefaultExport = (mod) => {
+    let current = mod;
+    while (current && typeof current !== "function" && current.default) {
+        current = current.default;
+    }
+    return current;
+};
 
-    const { pageIndex, pageSize, totalPages, total } = paginationData;
+const ReactPaginate = resolveDefaultExport(ReactPaginateModule);
 
-    const startIndex = pageIndex * pageSize + 1;
+const PaginationButton = ({ image, disabled, onClick }) => (
+    <button
+        type="button"
+        className={`text-slate-600 px-2 ${disabled ? "pagination_disabled" : "cursor-pointer"}`}
+        onClick={!disabled ? onClick : undefined}
+    >
+        <Arrows image={image} disabled={disabled} />
+    </button>
+);
+
+const Pagination = ({
+    paginationData = { pageIndex: 0, pageSize: 20, totalPages: 0, total: 0 },
+    setPaginationData,
+    isRounded = true,
+}) => {
+    const pageIndex = Math.max(0, Number(paginationData?.pageIndex) || 0);
+    const pageSize = Math.max(1, Number(paginationData?.pageSize) || 20);
+    const totalPages = Math.max(0, Number(paginationData?.totalPages) || 0);
+    const total = Math.max(0, Number(paginationData?.total) || 0);
+
+    const startIndex = total === 0 ? 0 : pageIndex * pageSize + 1;
     const endIndex = Math.min((pageIndex + 1) * pageSize, total);
 
     const handlePageClick = ({ selected }) => setPaginationData((prev) => ({ ...prev, pageIndex: selected }));
 
-    const PaginationButton = ({ image, disabled, onClick }) => (
-        <button
-            className={`text-label px-2 ${disabled ? "pagination_disabled" : "cursor-pointer"}`}
-            onClick={!disabled ? onClick : undefined}
-        >
-            <Arrows image={image} disabled={disabled} />
-        </button>
-    );
-
     return (
         <div
-            className={`flex flex-col lg:flex-row items-center w-full h-full bg-secondary z-5 px-5 py-2 sticky bottom-0 border-t border-t-[#E5E6E8] overflow-hidden ${isRounded ? "rounded-[20px]" : "rounded-b-[20px]"}`}
+            className={`flex flex-col lg:flex-row items-center w-full bg-secondary z-5 px-5 py-2 sticky bottom-0 border-t border-t-[#E5E6E8] overflow-hidden ${isRounded ? "rounded-[20px]" : "rounded-b-[20px]"}`}
         >
 
             {/* MOBILE COUNT (TOP) */}
-            <div className="text-xs text-label lg:hidden mb-1">
+            <div className="text-xs text-slate-600 lg:hidden mb-1">
                 {startIndex}-{endIndex} of {total} items
             </div>
 
@@ -35,13 +51,13 @@ const Pagination = ({ paginationData, setPaginationData ,isRounded=true} ) => {
 
                 <PaginationButton
                     image="double-left"
-                    disabled={paginationData.pageIndex === 0}
+                    disabled={pageIndex === 0 || totalPages === 0}
                     onClick={() => setPaginationData(prev => ({ ...prev, pageIndex: 0 }))}
                 />
 
                 <PaginationButton
                     image="left"
-                    disabled={paginationData.pageIndex === 0}
+                    disabled={pageIndex === 0 || totalPages === 0}
                     onClick={() =>
                         setPaginationData(prev => ({
                             ...prev,
@@ -50,23 +66,25 @@ const Pagination = ({ paginationData, setPaginationData ,isRounded=true} ) => {
                     }
                 />
 
-                <ReactPaginate
-                    breakLabel="..."
-                    // pageRangeDisplayed={3}
-                    // marginPagesDisplayed={1}
-                    // onPageChange={handlePageClick}
-                    containerClassName="flex items-center gap-4 text-[#7B777F]"
-                    activeClassName="bg-switchBorder cursor-pointer w-[30px] h-[30px] flex items-center justify-center rounded-[10px]"
-                    pageClassName="cursor-pointer"
-                    forcePage={paginationData.pageIndex}
-                    pageCount={totalPages}
-                    // previousLabel={null}
-                    // nextLabel={null}
-                />
+                {totalPages > 0 && typeof ReactPaginate === "function" && (
+                    <ReactPaginate
+                        breakLabel="..."
+                        pageRangeDisplayed={3}
+                        marginPagesDisplayed={1}
+                        onPageChange={handlePageClick}
+                        containerClassName="flex items-center gap-4 text-[#7B777F]"
+                        activeClassName="bg-loginBg text-white cursor-pointer w-[30px] h-[30px] flex items-center justify-center rounded-[10px]"
+                        pageClassName="cursor-pointer"
+                        forcePage={Math.min(pageIndex, totalPages - 1)}
+                        pageCount={totalPages}
+                        previousLabel={null}
+                        nextLabel={null}
+                    />
+                )}
 
                 <PaginationButton
                     image="right"
-                    disabled={paginationData.pageIndex === totalPages - 1}
+                    disabled={totalPages === 0 || pageIndex >= totalPages - 1}
                     onClick={() =>
                         setPaginationData(prev => ({
                             ...prev,
@@ -77,7 +95,7 @@ const Pagination = ({ paginationData, setPaginationData ,isRounded=true} ) => {
 
                 <PaginationButton
                     image="double-right"
-                    disabled={paginationData.pageIndex === totalPages - 1}
+                    disabled={totalPages === 0 || pageIndex >= totalPages - 1}
                     onClick={() =>
                         setPaginationData(prev => ({
                             ...prev,
@@ -88,7 +106,7 @@ const Pagination = ({ paginationData, setPaginationData ,isRounded=true} ) => {
             </div>
 
             {/* DESKTOP COUNT (RIGHT) */}
-            <div className="hidden lg:block text-sm text-label font-poppins-normal">
+            <div className="hidden lg:block text-sm text-slate-600 font-poppins-normal">
                 {startIndex}-{endIndex} of {total} items
             </div>
         </div>

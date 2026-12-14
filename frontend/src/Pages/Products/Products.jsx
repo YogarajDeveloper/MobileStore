@@ -1,8 +1,6 @@
-import axios from 'axios';
-import { useSelector } from 'react-redux';
 import { Edit, Trash } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '../../customHooks/api';
 import Pagination from '../../CommonComponents/Pagination'
@@ -12,14 +10,11 @@ import Modal from '../../CommonComponents/Modal';
 import DataTable from '../../CommonComponents/DataTable';
 
 const Products = () => {
-
-  const [userId, setUserId] = useState("");
+  const queryClient = useQueryClient();
   const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
   const [paginationData, setPaginationData] = useState({
     pageIndex: 0,
     pageSize: 20,
-    totalPages: 0,
-    total: 0,
   });
 
   const [formdata, setFormdata] = useState({
@@ -40,7 +35,6 @@ const Products = () => {
       rom: data?.rom,
       price: data?.price
     }))
-    setUserId(data?.id)
   }
 
   const handleDelete = (data) => {
@@ -104,11 +98,11 @@ const Products = () => {
     try {
       const payload = data;
       const endpoint = "product/store";
-
-      return response = await api.post(endpoint, payload);
-
+      const response = await api.post(endpoint, payload);
+      return response.data;
     } catch (error) {
       console.log("Error fetching products:", error?.response);
+      throw error;
     }
   };
 
@@ -130,7 +124,7 @@ const Products = () => {
     return response.data;
   };
 
-  const { mutate: deleteProductMutate, isPending: isDeleting } = useMutation({
+  const { mutate: deleteProductMutate } = useMutation({
     mutationFn: deleteProduct,
 
     onSuccess: () => {
@@ -144,16 +138,26 @@ const Products = () => {
     }
   });
 
-  const { data, error, isError, isLoading, isSuccess, } = useQuery({ queryKey: ["products"], queryFn: getProducts });
+  const { data } = useQuery({
+    queryKey: ["products", paginationData.pageIndex, paginationData.pageSize],
+    queryFn: getProducts,
+    placeholderData: keepPreviousData,
+  });
 
-  const { mutate: addProductMutate, isPending } = useMutation({
+  const paginationInfo = {
+    pageIndex: paginationData.pageIndex,
+    pageSize: paginationData.pageSize,
+    totalPages: data?.pagination?.totalPages ?? 0,
+    total: data?.pagination?.totalItems ?? 0,
+  };
+
+  const { mutate: addProductMutate } = useMutation({
     mutationFn: addProduct,
-    onSuccess: (data) => {
+    onSuccess: () => {
       setIsAddProductModalOpen(false);
       queryClient.invalidateQueries({
         queryKey: ["products"]
       });
-      setUserId("");
 
     },
     onError: (error) => {
@@ -179,19 +183,21 @@ const Products = () => {
         </div>
       </div>
 
-      <div className='h-[calc(100vh-260px)]'>
-        <DataTable
-          data={data?.content || []}
-          columns={col}
-          isRowClick={true}
-          hover={true}
-          cursor={true}
-        />
-        {/* <Pagination
-          paginationData={paginationData}
+      <div className='h-[calc(100vh-260px)] flex flex-col gap-3'>
+        <div className='flex-1 min-h-0'>
+          <DataTable
+            data={data?.content || []}
+            columns={col}
+            isRowClick={true}
+            hover={true}
+            cursor={true}
+          />
+        </div>
+        <Pagination
+          paginationData={paginationInfo}
           setPaginationData={setPaginationData}
-          isRounded={true}  
-        /> */}
+          isRounded={true}
+        />
       </div>
       {
         (

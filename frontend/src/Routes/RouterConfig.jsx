@@ -11,6 +11,7 @@ import Settings from "../Pages/Settings/Settings";
 import StockOut from "../Pages/StockOut/StockOut";
 import LoginLayout from "../Pages/Login/LoginLayout";
 import Dashboard from "../Pages/Dashboard/Dashboard";
+import ChatBox from "../Pages/Ai/ChatBox";
 
 const RouterConfig = () => {
   return (
@@ -25,7 +26,7 @@ const RouterConfig = () => {
         <Route path="/users" element={<User />} />
         <Route path="/stock-in" element={<StockIn />} />
         <Route path="/stock-out" element={<StockOut />} />
-        <Route path="/ai" element={<Settings />} />
+        <Route path="/ai" element={<ChatBox />} />
       </Route>
     </Routes>
   );
